@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card shadow-lg border-0 rounded-4" style="margin-top: 40px;">
+        <div class="card-body p-5 text-center">
+          <div class="animation-container mb-4">
+            <div class="ballot-box">
+              <div class="slot"></div>
+            </div>
+            <div class="ballot-paper">
+              <div class="vote-mark"></div>
+            </div>
+          </div>
+          
+          <style>
+            .animation-container {
+              position: relative;
+              height: 150px;
+              display: flex;
+              justify-content: center;
+              align-items: flex-end;
+              overflow: hidden;
+            }
+            
+            .ballot-box {
+              width: 100px;
+              height: 100px;
+              background: #15803d;
+              position: relative;
+              border-radius: 5px;
+              z-index: 2;
+              box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            }
+            
+            .ballot-box::before {
+              content: '';
+              position: absolute;
+              top: 0;
+              left: 0;
+              right: 0;
+              height: 20px;
+              background: #14532d;
+              border-radius: 5px 5px 0 0;
+            }
+            
+            .slot {
+              width: 60px;
+              height: 6px;
+              background: #0f391e;
+              position: absolute;
+              top: 7px;
+              left: 50%;
+              transform: translateX(-50%);
+              border-radius: 3px;
+            }
+            
+            .ballot-paper {
+              width: 50px;
+              height: 70px;
+              background: #fff;
+              position: absolute;
+              bottom: 100px; /* Start above the box */
+              left: 50%;
+              transform: translateX(-50%);
+              border: 1px solid #ddd;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              z-index: 1;
+              animation: dropVote 2s ease-in-out forwards;
+              box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            
+            .vote-mark {
+              width: 20px;
+              height: 20px;
+              border-radius: 50%;
+              border: 4px solid #15803d;
+            }
+            
+            @keyframes dropVote {
+              0% {
+                bottom: 120px;
+                transform: translateX(-50%) rotate(0deg);
+                opacity: 0;
+              }
+              20% {
+                opacity: 1;
+              }
+              40% {
+                bottom: 90px; /* Hover above slot */
+                transform: translateX(-50%) rotate(5deg);
+              }
+              60% {
+                bottom: 90px;
+                transform: translateX(-50%) rotate(-5deg);
+              }
+              100% {
+                bottom: 20px; /* Inside box */
+                transform: translateX(-50%) rotate(0deg);
+                opacity: 0; /* Disappear into box */
+              }
+            }
+          </style>
+          
+          <h2 class="fw-bold mb-2" style="color: #15803d;">Thank You for Voting!</h2>
+          <p class="lead text-muted mb-4">Your vote has been successfully recorded and secured.</p>
+          
+          <div class="card bg-light border-0 p-4 mb-4">
+            <p class="mb-2"><small class="text-muted">Your Receipt Number</small></p>
+            <p style="font-family: 'Courier New', monospace; font-size: 1.2rem; color: #15803d;" class="fw-bold">{{ receipt }}</p>
+            <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Please save this receipt for your records.</small>
+          </div>
+
+          <div class="alert alert-success border-0" style="background-color: #d1f2eb; color: #115e59;">
+            <i class="bi bi-shield-check me-2"></i>
+            <strong>Your vote is secure and protected.</strong>
+          </div>
+
+          <div class="d-grid gap-2 mt-5">
+            <a href="{% url 'voting:home' %}" class="btn btn-lg fw-bold" style="background-color: #15803d; border-color: #15803d; color: white; border-radius: 0.5rem;">
+              <i class="bi bi-house-fill me-2"></i>Return to Home
+            </a>
+            <a href="{% url 'voting:logout' %}" class="btn btn-outline-secondary btn-lg" style="border-radius: 0.5rem;">
+              <i class="bi bi-box-arrow-right me-2"></i>Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row justify-content-center mb-5">
+    <div class="col-lg-11">
+      <div class="card glass-card border-0 rounded-4 text-white">
+        <div class="card-header p-4 border-bottom border-secondary bg-transparent">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h4 class="mb-1 fw-bold text-gradient" style="font-family: 'Playfair Display', serif; color: #D4AF37;"><i class="bi bi-globe2 me-2"></i>Presidential Election Results</h4>
+              <small class="text-muted">Live Map Updates • 2025 General Election</small>
+            </div>
+            <div class="text-end">
+              <h2 class="mb-0 fw-bold text-success counter" data-target="8000000">0</h2>
+              <small class="text-muted">Total Votes Counted</small>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-4">
+
+          <div class="row g-4">
+            <!-- Map Column -->
+            <div class="col-lg-8">
+              <div class="card glass-card border-0 rounded-3">
+                <div class="card-body p-0 position-relative">
+                  <div id="nigeria-map-wrapper"
+                    style="width: 100%; height: auto; background: rgba(30,30,30,0.5); border-radius: 0.5rem; overflow: hidden;">
+                    <!-- SVG injected here -->
+                  </div>
+                  <!-- Tooltip -->
+                  <div id="state-tooltip"
+                    style="display:none; position: absolute; pointer-events: none; z-index: 100; transform: translate(-50%, -100%); margin-top: -10px;">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mt-3 d-flex justify-content-center gap-4 flex-wrap">
+                <div class="d-flex align-items-center glass-card px-3 py-2 rounded-pill"><span style="width:12px;height:12px;background:#008751;border-radius:50%;margin-right:8px;box-shadow: 0 0 10px #008751;"></span> <small class="fw-bold">Peter Obi</small></div>
+                <div class="d-flex align-items-center glass-card px-3 py-2 rounded-pill"><span style="width:12px;height:12px;background:#4E79A7;border-radius:50%;margin-right:8px;box-shadow: 0 0 10px #4E79A7;"></span> <small class="fw-bold">Tinubu</small></div>
+                <div class="d-flex align-items-center glass-card px-3 py-2 rounded-pill"><span style="width:12px;height:12px;background:#E15759;border-radius:50%;margin-right:8px;box-shadow: 0 0 10px #E15759;"></span> <small class="fw-bold">Atiku</small></div>
+                <div class="d-flex align-items-center glass-card px-3 py-2 rounded-pill"><span style="width:12px;height:12px;background:#EDC949;border-radius:50%;margin-right:8px;box-shadow: 0 0 10px #EDC949;"></span> <small class="fw-bold">Kwankwaso</small></div>
+              </div>
+            </div>
+
+            <!-- Stats Column -->
+            <div class="col-lg-4">
+              <div class="card glass-card border-0 h-100">
+                <div class="card-header bg-transparent border-bottom border-secondary">
+                  <h5 class="mb-0 text-white fw-bold">National Summary</h5>
+                </div>
+                <div class="card-body">
+                  <!-- Candidate List -->
+                  <div id="national-stats">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+                <div class="card-footer bg-transparent border-top border-secondary">
+                  <div id="state-info-panel" class="text-muted text-center py-4">
+                    <i class="bi bi-cursor-fill fs-1 mb-2 d-block opacity-50"></i>
+                    <small>Click a state on the map to view detailed breakdown.</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 text-center">
+            <a href="{% url 'voting:home' %}" class="btn btn-lg btn-outline-light rounded-pill px-5 hover-scale glass-card border-0">
+              <i class="bi bi-arrow-left me-2"></i>Back to Home
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Counter Animation
+    const counters = document.querySelectorAll('.counter');
+    counters.forEach(counter => {
+        const target = +counter.getAttribute('data-target');
+        const duration = 2000; 
+        const increment = target / (duration / 16); 
+        
+        let current = 0;
+        const updateCounter = () => {
+            current += increment;
+            if(current < target) {
+                counter.innerText = Math.ceil(current).toLocaleString();
+                requestAnimationFrame(updateCounter);
+            } else {
+                counter.innerText = target.toLocaleString();
+            }
+        };
+        updateCounter();
+    });
+
+    const positions = JSON.parse('{{ positions_json|escapejs }}');
+    const presidential = positions.length > 0 ? positions[0] : null;
+
+    if (presidential) {
+      // Populate National Stats
+      const statsContainer = document.getElementById('national-stats');
+      const labels = presidential.labels;
+      const data = presidential.data;
+      const totalVotes = data.reduce((a, b) => a + b, 0);
+      
+      const PALETTE = ['#008751', '#4E79A7', '#E15759', '#EDC949', '#AF7AA1']; 
+
+      let statsHtml = '<div class="d-flex flex-column gap-3">';
+      labels.forEach((label, idx) => {
+        const votes = data[idx];
+        const pct = ((votes / totalVotes) * 100).toFixed(2);
+        const color = PALETTE[idx % PALETTE.length];
+        
+        statsHtml += `
+          <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center">
+                 <span class="fw-bold text-white me-2">${label}</span>
+                 ${idx === 0 ? '<i class="bi bi-trophy-fill text-warning small"></i>' : ''}
+              </div>
+              <div class="text-end">
+                <div class="fw-bold text-white">${pct}%</div>
+                <small class="text-muted" style="font-size: 0.75rem;">${votes.toLocaleString()}</small>
+              </div>
+            </div>
+            <div class="progress" style="height: 6px; background: rgba(255,255,255,0.1);">
+              <div class="progress-bar rounded-pill" role="progressbar" style="width: ${pct}%; background-color: ${color}; box-shadow: 0 0 10px ${color};" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+          </div>
+        `;
+      });
+      statsHtml += '</div>';
+      statsContainer.innerHTML = statsHtml;
+
+
+      // Load SVG
+      fetch('{% static "voting/map.svg" %}').then(r => r.text()).then(svgText => {
+        const wrapper = document.getElementById('nigeria-map-wrapper');
+        wrapper.innerHTML = svgText;
+
+        const svg = wrapper.querySelector('svg');
+        if (svg) {
+          svg.style.width = '100%';
+          svg.style.height = 'auto';
+          svg.style.display = 'block';
+          svg.style.fill = '#2d2d2d';
+          svg.style.filter = 'drop-shadow(0 0 10px rgba(0,0,0,0.3))'; // Add depth to map
+        }
+
+        const stateResults = presidential.state_results || {};
+
+        // 1. Color states
+        Object.entries(stateResults).forEach(([stateId, result]) => {
+          const el = document.getElementById(stateId);
+          if (el) {
+            if (result.leader >= 0) {
+              el.style.fill = PALETTE[result.leader % PALETTE.length];
+            } else {
+              el.style.fill = '#333'; 
+            }
+            el.style.cursor = 'pointer';
+            el.style.transition = 'all 0.3s ease';
+            el.style.stroke = '#444'; 
+          }
+        });
+
+        // 2. Interactivity
+        const tooltip = document.getElementById('state-tooltip');
+        const infoPanel = document.getElementById('state-info-panel');
+        const paths = wrapper.querySelectorAll('path[id^="NG-"]');
+
+        paths.forEach(el => {
+          const stateId = el.id;
+          const stateName = el.getAttribute('title') || stateId;
+          const result = stateResults[stateId] || { leader: -1, votes: [], total: 0 };
+
+          // Hover
+          el.addEventListener('mouseenter', (e) => {
+            el.style.opacity = 0.9;
+            el.style.stroke = '#fff';
+            el.style.strokeWidth = '1.5px';
+            el.style.filter = 'brightness(1.2) drop-shadow(0 0 5px rgba(255,255,255,0.2))'; // Glow effect
+
+            tooltip.style.display = 'block';
+            tooltip.innerHTML = `<div class="glass-card px-3 py-2 rounded-pill text-white small fw-bold shadow-sm">${stateName}</div>`;
+          });
+
+          el.addEventListener('mousemove', (e) => {
+            const rect = wrapper.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            tooltip.style.left = x + 'px';
+            tooltip.style.top = y + 'px';
+          });
+
+          el.addEventListener('mouseleave', () => {
+            el.style.opacity = 1;
+            el.style.stroke = '#444';
+            el.style.strokeWidth = '1px';
+            el.style.filter = 'drop-shadow(0 0 10px rgba(0,0,0,0.3))';
+            tooltip.style.display = 'none';
+          });
+
+          // Click
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            
+            let html = `
+              <h5 class="text-success mb-3 fw-bold" style="font-family: 'Playfair Display', serif;">${stateName} Breakdown</h5>
+              <div class="d-flex flex-column gap-2">
+            `;
+            
+            if (labels.length > 0) {
+               const sortedIndices = labels.map((_, i) => i).sort((a, b) => {
+                  const vA = result.votes[a] || 0;
+                  const vB = result.votes[b] || 0;
+                  return vB - vA;
+                });
+                
+                sortedIndices.forEach(idx => {
+                  const name = labels[idx];
+                  const votes = result.votes[idx] || 0;
+                  const pct = result.total > 0 ? ((votes / result.total) * 100).toFixed(1) : '0.0';
+                  const color = PALETTE[idx % PALETTE.length];
+                  
+                  html += `
+                    <div class="d-flex align-items-center justify-content-between p-2 rounded" style="background: rgba(255,255,255,0.02);">
+                      <div class="d-flex align-items-center">
+                        <span style="width: 8px; height: 8px; background-color: ${color}; border-radius: 50%; margin-right: 8px;"></span>
+                        <span class="small text-white">${name}</span>
+                      </div>
+                      <div class="text-end">
+                        <div class="fw-bold small text-white">${pct}%</div>
+                        <div class="text-muted" style="font-size: 0.7rem;">${votes.toLocaleString()}</div>
+                      </div>
+                    </div>
+                  `;
+                });
+            }
+            
+            html += `
+              </div>
+              <div class="mt-3 pt-2 border-top border-secondary text-muted small">Total Votes: <span class="text-white fw-bold">${result.total.toLocaleString()}</span></div>
+            `;
+            
+            infoPanel.innerHTML = html;
+          });
+        });
+      });
+    } else {
+      document.getElementById('nigeria-map-wrapper').innerHTML = '<div class="alert alert-warning glass-card border-0 text-white">No Presidential election data found.</div>';
+    }
+  });
+</script>
+
+<style>
+  .hover-scale:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s;
+  }
+</style>
+{% endblock content %}

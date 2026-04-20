@@ -1,0 +1,41 @@
+# E-Voting System - Simple Explanation
+
+Hello! This file explains how your E-Voting project works in a way that is easy to understand.
+
+## What is this project?
+This is a website that allows people to vote in an election using their computer or phone. Just like in a real election, there are voters, candidates, and winners!
+
+## Technologies Used (The Tools We Used)
+We used several computer languages to build this:
+1.  **Python (Django)**: This is the "brain" of the website. It handles the logic, like saving votes, checking passwords, and counting results.
+2.  **HTML**: This is the "skeleton" of the website. It defines where the text, images, and buttons go.
+3.  **CSS**: This is the "makeup" of the website. It makes everything look beautiful with colors, fonts, and animations.
+4.  **JavaScript**: This makes the website "move". It handles things like the countdown timer and the smooth scrolling.
+5.  **SQLite**: This is the "notebook" (database) where we write down all the voters, candidates, and votes so we don't forget them.
+
+## How it Works (Step-by-Step)
+
+### 1. The Admin (You!)
+- You are the boss of the system.
+- You log in to a special "Admin Dashboard".
+- You create an **Election** (e.g., "2025 Class President").
+- You add **Candidates** (the people running for office).
+- You can also change settings, like the website title or stopping registration.
+
+### 2. The Voter
+- A person comes to the website.
+- They **Register** by entering their details (Name, Email, NIN).
+- They **Login** with their username and password.
+- They see the active election and click "Vote Now".
+- They choose their favorite candidate and submit.
+
+### 3. The Result
+- The system automatically counts the votes.
+- You can see the results in real-time on the dashboard.
+- When the election is over, everyone can see who won!
+
+## How to Manage the System
+- **To Reset Everything**: We made a special command to wipe all data so you can start fresh.
+- **To Change Settings**: Go to the Admin panel -> System Settings. You can change the site name there!
+
+Enjoy your voting system!

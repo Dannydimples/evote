@@ -1,0 +1,153 @@
+
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h4 class="mb-1">{{ election.title }} — Results</h4>
+              <small>{{ position_title|default:"All Positions" }}</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Position Navigation -->
+        <div class="card-header bg-light border-bottom">
+          <div class="btn-group" role="group">
+            {% for position in election.positions.all %}
+              <a href="{% url 'voting:position_results' election.slug position.id %}" 
+                 class="btn btn-sm {% if position.title == position_title %}btn-primary active{% else %}btn-outline-primary{% endif %}">
+                {{ position.title }}
+              </a>
+            {% endfor %}
+            <a href="{% url 'voting:map' election.slug %}" 
+               class="btn btn-sm {% if position_title == "President" or position_title|default:"All Positions" == "President" %}btn-primary active{% else %}btn-outline-secondary{% endif %}">
+              Back to President
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <p class="text-muted">Bar chart showing total votes per candidate for <strong>{{ position_title|default:"President" }}</strong>.</p>
+          <div style="height: 600px; position: relative;">
+            <canvas id="resultsChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4 text-center">
+    <a href="{% url 'voting:home' %}" class="btn btn-secondary">Back to Home</a>
+  </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script id="chart-labels" type="application/json">
+  {{ chart_labels|safe }}
+</script>
+<script id="chart-data" type="application/json">
+  {{ chart_data|safe }}
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      const labelsElement = document.getElementById('chart-labels');
+      const dataElement = document.getElementById('chart-data');
+      
+      if (!labelsElement || !dataElement) {
+        console.error('Data elements not found');
+        return;
+      }
+
+      const labels = JSON.parse(labelsElement.textContent);
+      const data = JSON.parse(dataElement.textContent);
+
+      const ctx = document.getElementById('resultsChart');
+      if (!ctx) {
+        console.error('Canvas element not found');
+        return;
+      }
+
+      if (typeof Chart === 'undefined') {
+        console.error('Chart.js library not loaded');
+        return;
+      }
+
+      const resultsChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Total Votes',
+            data: data,
+            backgroundColor: [
+              'rgba(54, 162, 235, 0.7)',
+              'rgba(75, 192, 192, 0.7)',
+              'rgba(255, 206, 86, 0.7)',
+              'rgba(255, 99, 132, 0.7)',
+              'rgba(153, 102, 255, 0.7)',
+              'rgba(255, 159, 64, 0.7)',
+              'rgba(199, 199, 199, 0.7)',
+              'rgba(83, 102, 255, 0.7)',
+              'rgba(255, 99, 255, 0.7)',
+              'rgba(99, 255, 132, 0.7)',
+              'rgba(132, 99, 255, 0.7)',
+              'rgba(255, 132, 99, 0.7)',
+              'rgba(99, 255, 255, 0.7)',
+              'rgba(255, 255, 99, 0.7)',
+              'rgba(132, 255, 99, 0.7)',
+              'rgba(255, 99, 132, 0.7)',
+              'rgba(99, 132, 255, 0.7)',
+              'rgba(199, 99, 132, 0.7)'
+            ],
+            borderColor: [
+              'rgba(54, 162, 235, 1)',
+              'rgba(75, 192, 192, 1)',
+              'rgba(255, 206, 86, 1)',
+              'rgba(255, 99, 132, 1)',
+              'rgba(153, 102, 255, 1)',
+              'rgba(255, 159, 64, 1)',
+              'rgba(199, 199, 199, 1)',
+              'rgba(83, 102, 255, 1)',
+              'rgba(255, 99, 255, 1)',
+              'rgba(99, 255, 132, 1)',
+              'rgba(132, 99, 255, 1)',
+              'rgba(255, 132, 99, 1)',
+              'rgba(99, 255, 255, 1)',
+              'rgba(255, 255, 99, 1)',
+              'rgba(132, 255, 99, 1)',
+              'rgba(255, 99, 132, 1)',
+              'rgba(99, 132, 255, 1)',
+              'rgba(199, 99, 132, 1)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true, position: 'top' }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { precision: 0 }
+            }
+          }
+        }
+      });
+    } catch (e) {
+      console.error('Error initializing chart:', e);
+    }
+  });
+</script>
+{% endblock content %}

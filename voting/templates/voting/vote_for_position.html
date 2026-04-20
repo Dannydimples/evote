@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header text-white p-4" style="background: linear-gradient(135deg, #15803d 0%, #166534 100%); border-radius: 1rem 1rem 0 0;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h4 class="mb-1"><i class="bi bi-ballot2-heart me-2"></i>{{ election.title }}</h4>
+              <small style="opacity: 0.9;">{{ position.title }}</small>
+            </div>
+            <div class="text-end">
+              <span class="badge rounded-pill" style="background-color: rgba(255,255,255,0.3); font-size: 0.95rem;">
+                <i class="bi bi-clock-fill me-1"></i>Step {{ current_step }} of {{ total_steps }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress" style="height: 6px;">
+          <div class="progress-bar" role="progressbar" style="background-color: #15803d; width: {% widthratio current_step total_steps 100 %}%;" 
+               aria-valuenow="{{ current_step }}" aria-valuemin="0" aria-valuemax="{{ total_steps }}"></div>
+        </div>
+
+        <div class="card-body p-4">
+          <h5 class="mb-3" style="color: #15803d;"><i class="bi bi-award me-2"></i>{{ position.title }}</h5>
+          
+          {% if candidates %}
+            <form method="post" novalidate>
+              {% csrf_token %}
+              
+              <div class="alert alert-info border-0 mb-4" style="background-color: #d1f2eb; color: #115e59;">
+                <i class="bi bi-info-circle me-2"></i>
+                {% if position.max_choices == 1 %}
+                  <strong>Select one candidate or skip to the next position</strong>
+                {% else %}
+                  <strong>Select up to {{ position.max_choices }} candidate{{ position.max_choices|pluralize }} or skip to the next position</strong>
+                {% endif %}
+              </div>
+
+              <div class="row g-3 mb-4">
+                {% for candidate in candidates %}
+                  <div class="col-12">
+                    <div class="card candidate-card border-0 shadow-sm rounded-3" style="transition: all 0.2s ease; cursor: pointer;">
+                      <div class="card-body p-3">
+                        <div class="form-check">
+                          {% if position.max_choices == 1 %}
+                            <input class="form-check-input" type="radio" 
+                                   name="position_{{ position.id }}" 
+                                   value="{{ candidate.id }}" 
+                                   id="cand{{ candidate.id }}"
+                                   onchange="updateSelection()">
+                          {% else %}
+                            <input class="form-check-input" type="checkbox" 
+                                   name="position_{{ position.id }}" 
+                                   value="{{ candidate.id }}" 
+                                   id="cand{{ candidate.id }}"
+                                   onchange="updateSelection()">
+                          {% endif %}
+                          <label class="form-check-label w-100 ms-2" for="cand{{ candidate.id }}" style="cursor: pointer;">
+                            <h6 class="mb-1" style="color: #1f2937;"><i class="bi bi-person-fill text-success me-2"></i>{{ candidate.name }}</h6>
+                            {% if candidate.state %}<small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ candidate.state.name }}</small>{% endif %}
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-lg fw-bold" style="background-color: #15803d; border-color: #15803d; color: white; border-radius: 0.5rem;">
+                  {% if current_step == total_steps %}
+                    <i class="bi bi-check-circle-fill me-2"></i>Complete Voting
+                  {% else %}
+                    <i class="bi bi-arrow-right-circle-fill me-2"></i>Next Position
+                  {% endif %}
+                </button>
+                <a href="{% url 'voting:positions_list' election.slug %}" class="btn btn-outline-secondary btn-lg" style="border-radius: 0.5rem;">
+                  <i class="bi bi-arrow-left me-2"></i>Back to Positions
+                </a>
+              </div>
+            </form>
+          {% else %}
+            <div class="alert alert-warning border-0" style="background-color: #fef3c7; color: #92400e;">
+              <h5><i class="bi bi-exclamation-circle me-2"></i>No Candidates Available</h5>
+              <p class="mb-0">There are no candidates for this position.</p>
+            </div>
+            <a href="{% url 'voting:positions_list' election.slug %}" class="btn btn-secondary btn-lg">
+              <i class="bi bi-arrow-left me-2"></i>Back to Positions
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .candidate-card {
+    border: 2px solid #e5e7eb !important;
+    background: #fff;
+  }
+
+  .candidate-card:hover {
+    border-color: #15803d !important;
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.1) !important;
+  }
+
+  .candidate-card input[type="radio"]:checked ~ label,
+  .candidate-card input[type="checkbox"]:checked ~ label {
+    color: #15803d;
+    font-weight: 600;
+  }
+
+  .candidate-card input[type="radio"]:checked,
+  .candidate-card input[type="checkbox"]:checked {
+    background-color: #15803d;
+    border-color: #15803d;
+  }
+
+  .candidate-card.selected {
+    border-color: #15803d !important;
+    background-color: #f0fdf4;
+  }
+</style>
+
+<script>
+  function updateSelection() {
+    const cards = document.querySelectorAll('.candidate-card');
+    cards.forEach(card => {
+      const checkbox = card.querySelector('input[type="checkbox"], input[type="radio"]');
+      if (checkbox && checkbox.checked) {
+        card.classList.add('selected');
+      } else {
+        card.classList.remove('selected');
+      }
+    });
+  }
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', updateSelection);
+</script>
+{% endblock content %}

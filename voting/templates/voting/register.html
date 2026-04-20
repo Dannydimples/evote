@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center py-5" style="min-height: 85vh;">
+    <div class="card glass-card border-0 shadow-lg fade-in-up" style="max-width: 500px; width: 100%; border-radius: 20px;">
+        <div class="card-body p-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning bg-opacity-10 text-warning mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-fingerprint fs-2"></i>
+                </div>
+                <h3 class="fw-bold text-white font-playfair">Voter Registration</h3>
+                <p class="text-muted small">Join the democratic process today</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger bg-danger bg-opacity-10 border-danger border-opacity-25 text-danger small rounded-3">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control rounded-3" id="username" name="username" placeholder="Username" required>
+                    <label for="username" class="text-muted">Username</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="email" class="form-control rounded-3" id="email" name="email" placeholder="Email Address" required>
+                    <label for="email" class="text-muted">Email Address</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="password" class="form-control rounded-3" id="password" name="password" placeholder="Password" required>
+                    <label for="password" class="text-muted">Password</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="password" class="form-control rounded-3" id="password_confirm" name="password_confirm" placeholder="Confirm Password" required>
+                    <label for="password_confirm" class="text-muted">Confirm Password</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control rounded-3" id="nin" name="nin" placeholder="NIN (11 digits)" required maxlength="11" pattern="\d{11}">
+                    <label for="nin" class="text-muted">NIN (11 digits)</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <select class="form-select rounded-3 text-dark" id="state" name="state" required style="color: #000 !important;">
+                        <option value="" selected disabled>Select State</option>
+                        {% for state in states %}
+                            <option value="{{ state.name }}" class="text-dark">{{ state.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <label for="state" class="text-muted">State of Origin</label>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-warning btn-lg rounded-pill fw-bold shadow-sm hover-scale text-dark" style="background: linear-gradient(45deg, #D4AF37, #f0c458); border: none;">
+                        Complete Registration <i class="bi bi-check-circle-fill ms-2"></i>
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="text-muted small mb-0">Already registered?</p>
+                <a href="{% url 'voting:login' %}" class="text-warning fw-bold text-decoration-none hover-scale d-inline-block">Login to Vote</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
